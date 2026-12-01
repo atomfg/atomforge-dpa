@@ -5,10 +5,25 @@ from pydantic import Field
 from atomforge_core.model.spec import ModelSpec, Setting
 from atomforge_core.model.weights import LocalWeights
 
-from atomforge_template.definitions import model_kind
+from atomforge_dpa.definitions import model_kind
 
 
-class TorchLJ(ModelSpec):
+BUILT_VARIANTS = Literal[
+    "DPA-3.2-5M", 
+    "DPA-3.3-1M",
+    "DPA-3.1-3M",
+    "DPA3-Omol-large",
+    ]
+
+DOWNLOAD_VARIANTS = Literal[
+    "DPA4-Neo-OMat24"
+]
+
+DOWNLOAD_VARIANTS_TO_CHECKPOINT = {
+    "DPA4-Neo-OMat24": "v20260805.pt"
+}
+
+class DPA(ModelSpec):
     """User-facing settings of the model.
 
     A spec is a frozen pydantic model that is serialized and sent to the worker.
@@ -34,13 +49,11 @@ class TorchLJ(ModelSpec):
 
     # The profiles offered by the environment factory. "tested" must be the default.
     environment_profile: Literal["tested", "latest"] = "tested"
-    kind: Literal["torch-lj"] = model_kind
+    kind: Literal["dpa"] = model_kind
 
-    epsilon: Annotated[float, Setting] = Field(
-        default=1.0, gt=0, description="Well depth in eV."
-    )
-    sigma: Annotated[float, Setting] = Field(
-        default=1.0, gt=0, description="Zero crossing in Angstrom."
+    model: Annotated[Literal[BUILT_VARIANTS, DOWNLOAD_VARIANTS], Setting] = Field(
+        default="DPA-3.2-5M",
+        description="The variant of the DPA model to use."
     )
     # Parameters from a local file, for example a model fine-tuned with the
     # provider's own package. Recognised by its type, so it takes no marker;

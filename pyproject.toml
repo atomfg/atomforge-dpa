@@ -1,7 +1,7 @@
 [project]
-name = "atomforge-template"
+name = "atomforge-dpa"
 version = "0.1.0"
-description = "Template for an atomforge model plugin: a Lennard-Jones potential in PyTorch."
+description = "Atomforge DPA plugin"
 readme = "README.md"
 requires-python = ">=3.12"
 # Host-side dependencies only. The model's own dependencies (here torch) are NOT
@@ -13,7 +13,7 @@ dependencies = [
 
 # One entry point per model. The target must be a ModelManifest.
 [project.entry-points.'atomforge.model']
-torch_lj = "atomforge_template.manifest:torch_lj_manifest"
+DPA = "atomforge_dpa.manifest:dpa_manifest"
 
 [dependency-groups]
 dev = [
@@ -40,3 +40,8 @@ atomforge_core = { git = "https://github.com/atomfg/atomforge", rev = "5102cc4ef
 atomforge_runtime = { git = "https://github.com/atomfg/atomforge", rev = "5102cc4ef5c07af4e44a722801de5f08e2b6f034", subdirectory = "packages/atomforge-runtime" }
 atomforge_builtins = { git = "https://github.com/atomfg/atomforge", rev = "5102cc4ef5c07af4e44a722801de5f08e2b6f034", subdirectory = "packages/atomforge-builtins" }
 atomforge_testing = { git = "https://github.com/atomfg/atomforge", rev = "5102cc4ef5c07af4e44a722801de5f08e2b6f034", subdirectory = "packages/atomforge-testing" }
+
+[tool.uv.workspace]
+members = [
+    "dev/local_test",
+]
