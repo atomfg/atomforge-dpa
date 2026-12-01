@@ -97,9 +97,6 @@ to `DeepPot`: the pretrained-alias wrapper that this selects does not forward
 `has_chg_spin_ebd()`, which then always reports `False`. The registry pins
 the files by hash, so the `tested` pin of deepmd-kit pins the weights.
 
-The registry also has DPA-2.4-7M and the Nano, Mini, Air and Plus sizes of
-DPA4-OMat24, which are not offered yet.
-
 **Heads.** DPA-3.3-1M (23 heads) and DPA-3.1-3M (31) are multitask models:
 one descriptor shared by all heads, and a fitting net per head, each fit to
 one data set. The general data-set heads are offered; the narrow domain heads
@@ -126,11 +123,6 @@ variants read them, and through which deepmd-kit input, is declared in
   other heads stay at the default, since a charge moves them far outside
   their training (2 eV on H₂ for the `Omat24` head).
 - The other checkpoints have no charge or spin input and ignore both fields.
-
-The response to charge is small: H₂⁺ comes out 3 meV (DPA3-Omol-Large) and
-0.44 eV (DPA-3.3-1M-OMol25) above H₂, against about 15 eV in reality. H₂ is
-far from OMol25's molecules, so this is not a verdict on the models; see the
-open questions.
 
 **Periodicity.** DeePMD-kit has two modes: periodic in all three directions
 (a cell) or in none (`cells=None`). The executor passes the cell only for a
@@ -162,8 +154,7 @@ f32 is the only precision. Results are returned as float64.
 available, else CUDA. The executor sets `DEVICE` before importing it, and
 raises if the worker already fixed another device. atomforge runs all models
 of an environment in one worker, so a CPU and a CUDA DPA model cannot share a
-backend session. CUDA is declared but **not yet run on an NVIDIA GPU**. No
-MPS or ROCm.
+backend session. No MPS or ROCm.
 
 **Local weights.** `DeepPot` loads a `.pt` checkpoint or a frozen `.pth`
 model, so a model fine-tuned with DeePMD-kit loads directly. `model` and
@@ -171,17 +162,4 @@ model, so a model fine-tuned with DeePMD-kit loads directly. `model` and
 head of a multitask file, and the charge/spin inputs are those of that
 checkpoint.
 
-**Licence.** DeePMD-kit is LGPL-3.0-or-later. The licence of the pretrained
-weights is not checked yet.
-
-## Open questions
-
-- Whether the OMol-trained variants respond to charge and spin as they
-  should, checked on OMol25-like molecules against DFT or another OMol25
-  model.
-- CUDA has not run, and a CPU and a CUDA DPA model cannot share a worker.
-- Training data and level of theory per variant are not recorded in the
-  variant info.
-- Stress and per-atom energies.
-- The licence of the pretrained weights.
-- Whether to offer the other DPA4 sizes and DPA-2.4-7M.
+**Licence.** DeePMD-kit is LGPL-3.0-or-later.
