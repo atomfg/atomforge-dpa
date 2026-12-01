@@ -78,7 +78,19 @@ class DPAExecutor(ModelExecutor[DPA]):
         import numpy as np
 
         coord = np.array(structure.positions)
-        cell = np.array(structure.cell)
+        # deepmd has two modes: periodic in all directions (a cell) or none
+        # (cells=None). It has no partial periodicity; build a fully periodic
+        # cell with vacuum for a slab instead.
+        if all(structure.pbc):
+            cell = np.array(structure.cell)
+        elif not any(structure.pbc):
+            cell = None
+        else:
+            raise ValueError(
+                "DPA supports fully periodic or non-periodic structures, not "
+                f"pbc={list(structure.pbc)}. For a slab, make the cell periodic "
+                "in all directions with vacuum along the surface normal."
+            )
         atype = self._to_atype(structure.numbers)
         kwargs = {}
         if self._uses_charge_spin:
