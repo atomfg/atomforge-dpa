@@ -5,7 +5,7 @@ from atomforge_core.resources.resource_models import ResolvedResources
 from atomforge_core.structure import StructureData
 
 from atomforge_dpa.resources import torch_device, torch_dtype
-from atomforge_dpa.spec import DPA, BUILT_VARIANTS, DOWNLOAD_VARIANTS, DOWNLOAD_VARIANTS_TO_CHECKPOINT
+from atomforge_dpa.spec import DPA
 
 
 class DPAExecutor(ModelExecutor[DPA]):
@@ -22,21 +22,13 @@ class DPAExecutor(ModelExecutor[DPA]):
         super().__init__(spec, resolved_resources)
         import torch
         from deepmd.infer import DeepPot
-        from pathlib import Path
 
         self._torch = torch
         self.device = torch.device(torch_device(resolved_resources))
         self.dtype = getattr(torch, torch_dtype(resolved_resources))
 
-        # Determine the checkpoint file for the specified variant if it is a download variant
-        if spec.model in DOWNLOAD_VARIANTS_TO_CHECKPOINT:
-            suffix = DOWNLOAD_VARIANTS_TO_CHECKPOINT[spec.model]
-            model_checkpoint = Path.home() / ".cache/deepmd/pretrained/models" / f"{spec.model}-{suffix}"
-        else:
-            model_checkpoint = spec.model
-    
-        # Instantiate the DeepPot model with the specified variant
-        self.model = DeepPot(model_checkpoint)
+        # A registry name: deepmd downloads and verifies the checkpoint if needed.
+        self.model = DeepPot(spec.model)
         self._atype_map = self._build_atype_map()
 
 

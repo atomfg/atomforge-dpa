@@ -8,8 +8,12 @@ from atomforge_dpa.spec import DPA
 # users opt into newer versions. numpy is listed because ModelResult holds numpy
 # arrays and torch does not require numpy. Its pin must also exist on the
 # CPU-only torch index that CI uses, which mirrors numpy with some delay.
-TESTED_REQUIREMENTS = (("deepmd-kit[torch]==3.2.0", "ase", "numpy", "vesin"))
-LATEST_REQUIREMENTS = (("deepmd-kit[torch]>=3.2.0", "ase", "numpy", "vesin"))
+#
+# deepmd-kit[torch] already pulls in vesin[torch], whose neighbor list the newer
+# models (DPA4) need. deepmd imports it as `vesin.torch`, a deprecated shim that
+# vesin 0.6.3 removed, so vesin is constrained here, not added.
+TESTED_REQUIREMENTS = ("deepmd-kit[torch]==3.2.0", "ase", "numpy", "vesin==0.6.2")
+LATEST_REQUIREMENTS = ("deepmd-kit[torch]>=3.2.0", "ase", "numpy", "vesin!=0.6.3")
 
 ENVIRONMENT_PROFILES = {
     "tested": EnvironmentSpec(

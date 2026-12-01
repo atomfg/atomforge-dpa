@@ -19,7 +19,7 @@ def structure_example() -> StructureData:
 
 
 
-model = DPA(model="DPA4-Neo-OMat24")
+model = DPA(model="DPA4-Neo-OMat24-v20260805")
 task = SinglePoint(structure=structure_example())
 
 backend = SubprocessBackend()

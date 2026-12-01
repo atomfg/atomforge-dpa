@@ -8,20 +8,17 @@ from atomforge_core.model.weights import LocalWeights
 from atomforge_dpa.definitions import model_kind
 
 
-BUILT_VARIANTS = Literal[
-    "DPA-3.2-5M", 
+# Names of deepmd-kit's built-in pretrained models (deepmd.pretrained.registry).
+# DeepPot(name) downloads the checkpoint into ~/.cache/deepmd/pretrained/models
+# on first use and checks its sha256, so the names must match the registry.
+DPAVariant = Literal[
+    "DPA-3.2-5M",
     "DPA-3.3-1M",
     "DPA-3.1-3M",
-    "DPA3-Omol-large",
-    ]
-
-DOWNLOAD_VARIANTS = Literal[
-    "DPA4-Neo-OMat24"
+    "DPA3-Omol-Large",
+    "DPA4-Neo-OMat24-v20260805",
 ]
 
-DOWNLOAD_VARIANTS_TO_CHECKPOINT = {
-    "DPA4-Neo-OMat24": "v20260805.pt"
-}
 
 class DPA(ModelSpec):
     """User-facing settings of the model.
@@ -51,7 +48,7 @@ class DPA(ModelSpec):
     environment_profile: Literal["tested", "latest"] = "tested"
     kind: Literal["dpa"] = model_kind
 
-    model: Annotated[Literal[BUILT_VARIANTS, DOWNLOAD_VARIANTS], Setting] = Field(
+    model: Annotated[DPAVariant, Setting] = Field(
         default="DPA-3.2-5M",
         description="The variant of the DPA model to use."
     )
