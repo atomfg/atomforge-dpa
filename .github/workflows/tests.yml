@@ -21,7 +21,7 @@ jobs:
   test:
     # Checks out atomforge next to this plugin in the workspace layout its path
     # sources expect; see the workflow for its inputs.
-    uses: atomfg/atomforge/.github/workflows/plugin-tests.yml@plugin-tests-workflow
+    uses: atomfg/atomforge/.github/workflows/plugin-tests.yml@main
     with:
       atomforge-ref: ${{ inputs.atomforge-ref || 'main' }}
       # DeePMD-kit's checkpoint cache, and the tests' copy for the local
