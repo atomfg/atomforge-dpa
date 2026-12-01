@@ -4,36 +4,50 @@ from atomforge_core.property import Property
 from atomforge_core.resources.resource_models import ResolvedResources
 from atomforge_core.structure import StructureData
 
-from atomforge_dpa.resources import torch_device, torch_dtype
+from atomforge_dpa.resources import deepmd_device
 from atomforge_dpa.spec import CHARGE_SPIN_INPUTS, DPA
 
 
 class DPAExecutor(ModelExecutor[DPA]):
-    """Runs the model. Constructed once per worker and reused for many structures.
+    """Runs a DPA checkpoint through deepmd-kit's DeepPot.
 
-    This is the only module that imports the model's dependencies, and it does so
-    inside methods: the host imports this module to check the manifest, but torch
-    exists only in the worker environment.
-
-    Do expensive setup (loading weights, compiling) in __init__, not in compute().
+    The only module that imports deepmd-kit, and only inside methods: the host
+    imports this module to check the manifest, but deepmd-kit exists only in
+    the worker environment.
     """
 
     def __init__(self, spec: DPA, resolved_resources: ResolvedResources) -> None:
         super().__init__(spec, resolved_resources)
-        import torch
+        import os
+
+        # deepmd-kit chooses its device once, when deepmd.pt.utils.env is first
+        # imported: CPU if DEVICE=cpu or CUDA is unavailable, else CUDA. The
+        # checkpoints compute in float32 whatever is requested, so precision
+        # needs no translation (only f32 is declared).
+        device = deepmd_device(resolved_resources)
+        os.environ["DEVICE"] = device
+        from deepmd.pt.utils import env as deepmd_env
+
+        if deepmd_env.DEVICE.type != device:
+            raise RuntimeError(
+                f"deepmd-kit runs on {deepmd_env.DEVICE.type} in this worker, "
+                f"not the requested {device}: it fixes its device when first "
+                "imported."
+            )
+
         from deepmd.infer import DeepPot
         from deepmd.pretrained.download import resolve_model_path
 
-        self._torch = torch
-        self.device = torch.device(torch_device(resolved_resources))
-        self.dtype = getattr(torch, torch_dtype(resolved_resources))
-
-        # Resolve the registry name to the checkpoint file (downloaded and
-        # sha256-checked if needed) and load the file. DeepPot(name) would wrap
+        # Local weights, or the registry checkpoint resolved to its file
+        # (downloaded and sha256-checked if needed). DeepPot(name) would wrap
         # the model in deepmd's pretrained-alias backend, which does not
         # forward has_chg_spin_ebd() and so always reports False.
+        if spec.weights is not None:
+            model_file = str(spec.weights.path)
+        else:
+            model_file = str(resolve_model_path(spec.model))
         head = {} if spec.head is None else {"head": spec.head}
-        self.model = DeepPot(str(resolve_model_path(spec.model)), **head)
+        self.model = DeepPot(model_file, **head)
         self._atype_map = self._build_atype_map()
 
         self._charge_spin_inputs = CHARGE_SPIN_INPUTS.get(
@@ -74,17 +88,19 @@ class DPAExecutor(ModelExecutor[DPA]):
         return atype_map
 
     def _to_atype(self, numbers: list[int]):
-        """
-        Convert atomic numbers to the model's expected atype array through the type map
+        """The model's atom types for the atomic numbers, through its type map.
+
+        deepmd-kit takes a negative type as a virtual atom and leaves it out,
+        so an element the model does not know is an error, not -1.
         """
         import numpy as np
 
-        atype = np.zeros(len(numbers), dtype=int)
-        for i, number in enumerate(numbers):
-            atype[i] = self._atype_map.get(number, -1)
-        return atype
-
-
+        unknown = sorted(set(numbers) - set(self._atype_map))
+        if unknown:
+            raise ValueError(
+                f"{self.spec.model} has no atom type for atomic numbers {unknown}."
+            )
+        return np.array([self._atype_map[number] for number in numbers], dtype=int)
 
     def compute(
         self, structure: StructureData, properties: frozenset[Property]

@@ -84,16 +84,13 @@ class DPA(ModelSpec):
             "take none."
         ),
     )
-    # Parameters from a local file, for example a model fine-tuned with the
-    # provider's own package. Recognised by its type, so it takes no marker;
-    # declaring it is how the plugin says it can load local parameters. When
-    # set, the file's parameters replace epsilon and sigma. Leave it out if the
-    # model cannot load local parameters.
     weights: LocalWeights | None = Field(
         default=None,
         description=(
-            "Parameters from a local JSON file with keys 'epsilon' and 'sigma', "
-            "replacing the spec's own."
+            "A local deepmd-kit model file (.pt checkpoint or frozen .pth), for "
+            "example a fine-tuned model, used instead of the pretrained one. "
+            "`model` and `head` then record the checkpoint it was fine-tuned "
+            "from, and its head is the one evaluated."
         ),
     )
 

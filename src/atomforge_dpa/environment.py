@@ -19,8 +19,9 @@ ENVIRONMENT_PROFILES = {
     "tested": EnvironmentSpec(
         name="dpa", python="==3.12.*", requirements=TESTED_REQUIREMENTS
     ),
+    # torch has no wheels for Python 3.15 yet.
     "latest": EnvironmentSpec(
-        name="dpa", python=">=3.12", requirements=LATEST_REQUIREMENTS
+        name="dpa", python=">=3.12,<3.15", requirements=LATEST_REQUIREMENTS
     ),
 }
 
@@ -30,7 +31,7 @@ class DPAEnvironmentFactory(EnvironmentFactory[DPA]):
     # here. The contracts check this.
     dependency_summary = DependencySummary(
         possible_requirements=TESTED_REQUIREMENTS + LATEST_REQUIREMENTS,
-        possible_python=("==3.12.*", ">=3.12"),
+        possible_python=("==3.12.*", ">=3.12,<3.15"),
     )
 
     def build(self, spec: DPA) -> EnvironmentSpec:
