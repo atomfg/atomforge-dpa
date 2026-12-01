@@ -1,6 +1,3 @@
-# CI for a plugin made from this template. Inside the atomforge repository this file
-# is inert (GitHub only reads workflows at a repository's root); the template is
-# tested there by the `test-template` job instead.
 name: Tests
 
 on:
@@ -8,6 +5,10 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      atomforge-ref:
+        description: "atomforge branch, tag or commit to test against"
+        default: main
 
 permissions:
   contents: read
@@ -18,27 +19,13 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    env:
-      # The runtime tests build the model's worker environment. Take torch from the
-      # CPU-only index: the default Linux wheels bundle CUDA and are several GB.
-      # The host environment is installed from uv.lock, which this does not affect.
-      UV_INDEX: https://download.pytorch.org/whl/cpu
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: astral-sh/setup-uv@v6
-        with:
-          enable-cache: true
-
-      - name: Install
-        run: uv sync --locked
-
-      - name: Wiring
-        run: uv run --no-sync pytest
-
-      - name: Environment resolution
-        run: uv run --no-sync pytest --atomforge-environment -m atomforge_environment
-
-      - name: Runtime
-        run: uv run --no-sync pytest --atomforge-runtime -m atomforge_runtime
+    # Checks out atomforge next to this plugin in the workspace layout its path
+    # sources expect; see the workflow for its inputs.
+    uses: atomfg/atomforge/.github/workflows/plugin-tests.yml@plugin-tests-workflow
+    with:
+      atomforge-ref: ${{ inputs.atomforge-ref || 'main' }}
+      # DeePMD-kit's checkpoint cache, and the tests' copy for the local
+      # weights contract.
+      cache-paths: |
+        ~/.cache/deepmd/pretrained/models
+        ~/.cache/atomforge-dpa-tests
