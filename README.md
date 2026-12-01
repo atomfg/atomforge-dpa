@@ -97,6 +97,12 @@ to `DeepPot`: the pretrained-alias wrapper that this selects does not forward
 `has_chg_spin_ebd()`, which then always reports `False`. The registry pins
 the files by hash, so the `tested` pin of deepmd-kit pins the weights.
 
+**DPA-4.1.** The DPA-4.1 models (Air, Max, and the Matbench Discovery
+submissions built on them) are not supported. Their checkpoints are
+published, but they were run with DeePMD-kit code that is newer than 3.2.0
+and not in a release, so a released DeePMD-kit cannot be trusted to evaluate
+them as intended. They will be added once a DeePMD-kit release supports them.
+
 **Heads.** DPA-3.3-1M (23 heads) and DPA-3.1-3M (31) are multitask models:
 one descriptor shared by all heads, and a fitting net per head, each fit to
 one data set. The general data-set heads are offered; the narrow domain heads
