@@ -13,7 +13,7 @@ dependencies = [
 
 # One entry point per model. The target must be a ModelManifest.
 [project.entry-points.'atomforge.model']
-DPA = "atomforge_dpa.manifest:dpa_manifest"
+dpa = "atomforge_dpa.manifest:dpa_manifest"
 
 [dependency-groups]
 dev = [
@@ -31,15 +31,13 @@ testpaths = ["tests"]
 # while the old API still works. Relax this if a third-party dependency warns.
 filterwarnings = ["error::DeprecationWarning"]
 
-# Where atomforge comes from.
-# Pinned to atomforge commit 5102cc4ef5c0, which this template was exported
-# from. Move all of them together to a newer commit to update atomforge.
+# atomforge from the workspace checkout, two levels up, like the other plugins.
 [tool.uv.sources]
-atomforge = { git = "https://github.com/atomfg/atomforge", rev = "5102cc4ef5c07af4e44a722801de5f08e2b6f034" }
-atomforge_core = { git = "https://github.com/atomfg/atomforge", rev = "5102cc4ef5c07af4e44a722801de5f08e2b6f034", subdirectory = "packages/atomforge-core" }
-atomforge_runtime = { git = "https://github.com/atomfg/atomforge", rev = "5102cc4ef5c07af4e44a722801de5f08e2b6f034", subdirectory = "packages/atomforge-runtime" }
-atomforge_builtins = { git = "https://github.com/atomfg/atomforge", rev = "5102cc4ef5c07af4e44a722801de5f08e2b6f034", subdirectory = "packages/atomforge-builtins" }
-atomforge_testing = { git = "https://github.com/atomfg/atomforge", rev = "5102cc4ef5c07af4e44a722801de5f08e2b6f034", subdirectory = "packages/atomforge-testing" }
+atomforge = { path = "../../atomforge", editable = true }
+atomforge_core = { path = "../../atomforge/packages/atomforge-core", editable = true }
+atomforge_runtime = { path = "../../atomforge/packages/atomforge-runtime", editable = true }
+atomforge_builtins = { path = "../../atomforge/packages/atomforge-builtins", editable = true }
+atomforge_testing = { path = "../../atomforge/packages/atomforge-testing", editable = true }
 
 [tool.uv.workspace]
 members = [

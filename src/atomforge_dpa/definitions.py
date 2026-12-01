@@ -9,13 +9,11 @@ model_kind = "dpa"
 # for each of energy and forces when they are declared here.
 DPASupportedProperties = frozenset({Property.ENERGY, Property.FORCES})
 
-# The resource knobs the model responds to, with the precisions it supports on
-# each accelerator. Set a knob to None if the model ignores it. Torch has no
-# float64 on MPS, so MPS runs f32 only. "rocm" (AMD GPUs) is left out until the
-# model has run on one; ROCm builds of torch would use the same "cuda" device.
+# Every checkpoint computes in float32 (its descriptor and fitting net are
+# float32), so f32 is the only precision. deepmd-kit runs on CPU or CUDA.
 DPAResourceCapabilities = ResourceCapabilities(
     accelerator=["cpu", "cuda"],
-    precision={"cpu": ["f32", "f64"], "cuda": ["f32", "f64"]},
+    precision={"cpu": ["f32"], "cuda": ["f32"]},
 )
 
 DPAMetadata = ModelMetadata(
@@ -34,6 +32,7 @@ DPAMetadata = ModelMetadata(
 
 
 def dpa_variant_info(spec) -> VariantInfo:
-    return VariantInfo(
-        description=f"DPA model variant {spec.model}.",
-    )
+    description = f"Pretrained DPA checkpoint {spec.model}"
+    if spec.head is not None:
+        description += f", evaluated with its {spec.head} head"
+    return VariantInfo(description=description + ".")

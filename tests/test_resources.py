@@ -1,12 +1,12 @@
-"""Unit tests for the resource translation. They run on the host, without torch, and
-cover the GPU mapping that CI cannot execute."""
+"""Unit tests for the resource translation. They run on the host, without
+deepmd-kit, and cover the CUDA mapping that CI cannot execute."""
 
 import pytest
 
 from atomforge_core.resources.resource_models import ResolvedResources
 
-from atomforge_template.definitions import TorchLJResourceCapabilities
-from atomforge_template.resources import torch_device, torch_dtype
+from atomforge_dpa.definitions import DPAResourceCapabilities
+from atomforge_dpa.resources import deepmd_device
 
 
 def resolved(accelerator=None, precision=None):
@@ -15,26 +15,23 @@ def resolved(accelerator=None, precision=None):
 
 @pytest.mark.parametrize(
     ("accelerator", "expected"),
-    [("cpu", "cpu"), ("cuda", "cuda"), ("mps", "mps"), (None, "cpu")],
+    [("cpu", "cpu"), ("cuda", "cuda"), (None, "cpu")],
 )
-def test_torch_device(accelerator, expected):
-    assert torch_device(resolved(accelerator=accelerator)) == expected
+def test_deepmd_device(accelerator, expected):
+    assert deepmd_device(resolved(accelerator=accelerator)) == expected
 
 
-@pytest.mark.parametrize(
-    ("precision", "expected"),
-    [("f32", "float32"), ("f64", "float64"), (None, "float64")],
-)
-def test_torch_dtype(precision, expected):
-    assert torch_dtype(resolved(precision=precision)) == expected
+def test_every_declared_accelerator_has_a_device():
+    for accelerator, _ in DPAResourceCapabilities.pairs():
+        deepmd_device(resolved(accelerator=accelerator))
 
 
-def test_every_declared_capability_has_a_translation():
-    for accelerator, precision in TorchLJResourceCapabilities.pairs():
-        torch_device(resolved(accelerator=accelerator))
-        torch_dtype(resolved(precision=precision))
+def test_only_f32_is_declared():
+    # Every checkpoint computes in float32.
+    assert {precision for _, precision in DPAResourceCapabilities.pairs()} == {"f32"}
 
 
-def test_undeclared_accelerator_is_rejected():
-    with pytest.raises(ValueError, match="rocm"):
-        torch_device(resolved(accelerator="rocm"))
+@pytest.mark.parametrize("accelerator", ["mps", "rocm"])
+def test_undeclared_accelerator_is_rejected(accelerator):
+    with pytest.raises(ValueError, match=accelerator):
+        deepmd_device(resolved(accelerator=accelerator))
