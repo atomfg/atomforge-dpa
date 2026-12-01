@@ -5,7 +5,7 @@ from atomforge_core.resources.resource_models import ResolvedResources
 from atomforge_core.structure import StructureData
 
 from atomforge_dpa.resources import torch_device, torch_dtype
-from atomforge_dpa.spec import DPA
+from atomforge_dpa.spec import CHARGE_SPIN_VARIANTS, DPA
 
 
 class DPAExecutor(ModelExecutor[DPA]):
@@ -22,17 +22,28 @@ class DPAExecutor(ModelExecutor[DPA]):
         super().__init__(spec, resolved_resources)
         import torch
         from deepmd.infer import DeepPot
+        from deepmd.pretrained.download import resolve_model_path
 
         self._torch = torch
         self.device = torch.device(torch_device(resolved_resources))
         self.dtype = getattr(torch, torch_dtype(resolved_resources))
 
-        # A registry name: deepmd downloads and verifies the checkpoint if needed.
-        self.model = DeepPot(spec.model)
+        # Resolve the registry name to the checkpoint file (downloaded and
+        # sha256-checked if needed) and load the file. DeepPot(name) would wrap
+        # the model in deepmd's pretrained-alias backend, which does not
+        # forward has_chg_spin_ebd() and so always reports False.
+        self.model = DeepPot(str(resolve_model_path(spec.model)))
         self._atype_map = self._build_atype_map()
 
-
-
+        self._uses_charge_spin = spec.model in CHARGE_SPIN_VARIANTS
+        if self._uses_charge_spin and not (
+            self.model.has_chg_spin_ebd() and self.model.get_dim_fparam() == 2
+        ):
+            raise RuntimeError(
+                f"{spec.model} is declared to take [charge, multiplicity], but "
+                "the checkpoint has no charge/spin embedding with 2 frame "
+                "parameters."
+            )
 
     def _build_atype_map(self) -> dict[int, int]:
         """
@@ -69,7 +80,18 @@ class DPAExecutor(ModelExecutor[DPA]):
         coord = np.array(structure.positions)
         cell = np.array(structure.cell)
         atype = self._to_atype(structure.numbers)
-        e, f, v = self.model.eval(coord, cell, atype)
+        kwargs = {}
+        if self._uses_charge_spin:
+            # OMol25 convention; neutral singlet when the structure says nothing.
+            charge = structure.charge if structure.charge is not None else 0
+            multiplicity = (
+                structure.spin_multiplicity
+                if structure.spin_multiplicity is not None
+                else 1
+            )
+            charge_spin = np.array([[charge, multiplicity]], dtype=np.float64)
+            kwargs = {"charge_spin": charge_spin, "fparam": charge_spin}
+        e, f, v = self.model.eval(coord, cell, atype, **kwargs)
 
         if Property.ENERGY in properties:
             e = float(e[0][0])

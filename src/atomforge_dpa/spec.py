@@ -19,6 +19,12 @@ DPAVariant = Literal[
     "DPA4-Neo-OMat24-v20260805",
 ]
 
+# Checkpoints conditioned on the structure's total charge and spin multiplicity
+# (2S+1), following OMol25. They take [charge, multiplicity] twice: as the
+# descriptor's charge/spin embedding input and as the fitting net's frame
+# parameters (fparam). The other checkpoints ignore charge and spin.
+CHARGE_SPIN_VARIANTS = frozenset({"DPA3-Omol-Large"})
+
 
 class DPA(ModelSpec):
     """A pretrained DPA model from deepmd-kit.
