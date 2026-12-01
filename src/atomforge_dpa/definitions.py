@@ -34,6 +34,7 @@ DPAMetadata = ModelMetadata(
 
 
 def dpa_variant_info(spec) -> VariantInfo:
-    return VariantInfo(
-        description=f"DPA model variant {spec.model}.",
-    )
+    description = f"Pretrained DPA checkpoint {spec.model}"
+    if spec.head is not None:
+        description += f", evaluated with its {spec.head} head"
+    return VariantInfo(description=description + ".")

@@ -5,7 +5,7 @@ from atomforge_core.resources.resource_models import ResolvedResources
 from atomforge_core.structure import StructureData
 
 from atomforge_dpa.resources import torch_device, torch_dtype
-from atomforge_dpa.spec import CHARGE_SPIN_VARIANTS, DPA
+from atomforge_dpa.spec import CHARGE_SPIN_INPUTS, DPA
 
 
 class DPAExecutor(ModelExecutor[DPA]):
@@ -32,17 +32,31 @@ class DPAExecutor(ModelExecutor[DPA]):
         # sha256-checked if needed) and load the file. DeepPot(name) would wrap
         # the model in deepmd's pretrained-alias backend, which does not
         # forward has_chg_spin_ebd() and so always reports False.
-        self.model = DeepPot(str(resolve_model_path(spec.model)))
+        head = {} if spec.head is None else {"head": spec.head}
+        self.model = DeepPot(str(resolve_model_path(spec.model)), **head)
         self._atype_map = self._build_atype_map()
 
-        self._uses_charge_spin = spec.model in CHARGE_SPIN_VARIANTS
-        if self._uses_charge_spin and not (
-            self.model.has_chg_spin_ebd() and self.model.get_dim_fparam() == 2
+        self._charge_spin_inputs = CHARGE_SPIN_INPUTS.get(
+            (spec.model, spec.head), ()
+        )
+        self._check_charge_spin_inputs()
+
+    def _check_charge_spin_inputs(self) -> None:
+        """Fail at load if the checkpoint lacks a declared charge/spin input."""
+        missing = []
+        if "charge_spin" in self._charge_spin_inputs and not (
+            self.model.has_chg_spin_ebd()
         ):
+            missing.append("a charge/spin embedding")
+        if "fparam" in self._charge_spin_inputs and (
+            self.model.get_dim_fparam() != 2
+        ):
+            missing.append("2 frame parameters")
+        if missing:
             raise RuntimeError(
-                f"{spec.model} is declared to take [charge, multiplicity], but "
-                "the checkpoint has no charge/spin embedding with 2 frame "
-                "parameters."
+                f"{self.spec.model} (head {self.spec.head}) is declared to take "
+                f"[charge, multiplicity], but the checkpoint has no "
+                f"{' or '.join(missing)}."
             )
 
     def _build_atype_map(self) -> dict[int, int]:
@@ -93,7 +107,7 @@ class DPAExecutor(ModelExecutor[DPA]):
             )
         atype = self._to_atype(structure.numbers)
         kwargs = {}
-        if self._uses_charge_spin:
+        if self._charge_spin_inputs:
             # OMol25 convention; neutral singlet when the structure says nothing.
             charge = structure.charge if structure.charge is not None else 0
             multiplicity = (
@@ -102,7 +116,7 @@ class DPAExecutor(ModelExecutor[DPA]):
                 else 1
             )
             charge_spin = np.array([[charge, multiplicity]], dtype=np.float64)
-            kwargs = {"charge_spin": charge_spin, "fparam": charge_spin}
+            kwargs = {name: charge_spin for name in self._charge_spin_inputs}
         e, f, v = self.model.eval(coord, cell, atype, **kwargs)
 
         if Property.ENERGY in properties:
