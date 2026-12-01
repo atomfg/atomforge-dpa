@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = "==3.12.*"
 resolution-markers = [
     "platform_machine == 'aarch64' and sys_platform == 'linux'",
@@ -50,7 +50,7 @@ wheels = [
 [[package]]
 name = "atomforge"
 version = "0.1.0a1"
-source = { git = "https://github.com/atomfg/atomforge?rev=5102cc4ef5c07af4e44a722801de5f08e2b6f034#5102cc4ef5c07af4e44a722801de5f08e2b6f034" }
+source = { editable = "../../atomforge" }
 dependencies = [
     { name = "atomforge-builtins" },
     { name = "atomforge-core" },
@@ -62,21 +62,69 @@ dependencies = [
     { name = "uv" },
 ]
 
+[package.metadata]
+requires-dist = [
+    { name = "ase", marker = "extra == 'ase'", specifier = ">=3.23" },
+    { name = "atomforge-builtins", editable = "../../atomforge/packages/atomforge-builtins" },
+    { name = "atomforge-core", editable = "../../atomforge/packages/atomforge-core" },
+    { name = "atomforge-runtime", editable = "../../atomforge/packages/atomforge-runtime" },
+    { name = "packaging", specifier = ">=26.0" },
+    { name = "pydantic", specifier = ">=2" },
+    { name = "rich" },
+    { name = "rich-click", specifier = ">=1.9.7,<2" },
+    { name = "uv", specifier = ">=0.11.7,<0.12" },
+]
+provides-extras = ["ase"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "ase", specifier = ">=3.23" },
+    { name = "depgraph-py", specifier = ">=0.1.1" },
+    { name = "pytest", specifier = ">=9.0.3" },
+    { name = "pytest-cov", specifier = ">=7.1.0" },
+    { name = "pytest-mock", specifier = ">=3.15.1" },
+    { name = "ruff", specifier = ">=0.15.10" },
+    { name = "zensical", specifier = ">=0.0.39" },
+]
+
 [[package]]
 name = "atomforge-builtins"
 version = "0.1.0a1"
-source = { git = "https://github.com/atomfg/atomforge?subdirectory=packages%2Fatomforge-builtins&rev=5102cc4ef5c07af4e44a722801de5f08e2b6f034#5102cc4ef5c07af4e44a722801de5f08e2b6f034" }
+source = { editable = "../../atomforge/packages/atomforge-builtins" }
 dependencies = [
     { name = "atomforge-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "atomforge-core", editable = "../../atomforge/packages/atomforge-core" }]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "ase", specifier = ">=3.29.0" },
+    { name = "atomforge-runtime", editable = "../../atomforge/packages/atomforge-runtime" },
+    { name = "pytest", specifier = ">=9.0.3" },
+    { name = "pytest-cov", specifier = ">=7.1.0" },
 ]
 
 [[package]]
 name = "atomforge-core"
 version = "0.1.0a1"
-source = { git = "https://github.com/atomfg/atomforge?subdirectory=packages%2Fatomforge-core&rev=5102cc4ef5c07af4e44a722801de5f08e2b6f034#5102cc4ef5c07af4e44a722801de5f08e2b6f034" }
+source = { editable = "../../atomforge/packages/atomforge-core" }
 dependencies = [
     { name = "packaging" },
     { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "packaging", specifier = ">=24" },
+    { name = "pydantic", specifier = ">=2" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=9.0.3" },
+    { name = "pytest-cov", specifier = ">=7.1.0" },
 ]
 
 [[package]]
@@ -94,27 +142,39 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "atomforge-core", git = "https://github.com/atomfg/atomforge?subdirectory=packages%2Fatomforge-core&rev=5102cc4ef5c07af4e44a722801de5f08e2b6f034" }]
+requires-dist = [{ name = "atomforge-core", editable = "../../atomforge/packages/atomforge-core" }]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "atomforge-testing", extras = ["runtime", "regression"], git = "https://github.com/atomfg/atomforge?subdirectory=packages%2Fatomforge-testing&rev=5102cc4ef5c07af4e44a722801de5f08e2b6f034" },
+    { name = "atomforge-testing", extras = ["runtime", "regression"], editable = "../../atomforge/packages/atomforge-testing" },
     { name = "pytest", specifier = ">=9.0.3" },
 ]
 
 [[package]]
 name = "atomforge-runtime"
 version = "0.1.0a1"
-source = { git = "https://github.com/atomfg/atomforge?subdirectory=packages%2Fatomforge-runtime&rev=5102cc4ef5c07af4e44a722801de5f08e2b6f034#5102cc4ef5c07af4e44a722801de5f08e2b6f034" }
+source = { editable = "../../atomforge/packages/atomforge-runtime" }
 dependencies = [
     { name = "atomforge-core" },
     { name = "pydantic" },
 ]
 
+[package.metadata]
+requires-dist = [
+    { name = "atomforge-core", editable = "../../atomforge/packages/atomforge-core" },
+    { name = "pydantic", specifier = ">=2" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=9.0.3" },
+    { name = "pytest-cov", specifier = ">=7.1.0" },
+]
+
 [[package]]
 name = "atomforge-testing"
 version = "0.1.0a1"
-source = { git = "https://github.com/atomfg/atomforge?subdirectory=packages%2Fatomforge-testing&rev=5102cc4ef5c07af4e44a722801de5f08e2b6f034#5102cc4ef5c07af4e44a722801de5f08e2b6f034" }
+source = { editable = "../../atomforge/packages/atomforge-testing" }
 dependencies = [
     { name = "atomforge-core" },
     { name = "atomforge-runtime" },
@@ -128,6 +188,26 @@ regression = [
 ]
 runtime = [
     { name = "atomforge" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "atomforge", marker = "extra == 'runtime'", editable = "../../atomforge" },
+    { name = "atomforge-core", editable = "../../atomforge/packages/atomforge-core" },
+    { name = "atomforge-runtime", editable = "../../atomforge/packages/atomforge-runtime" },
+    { name = "numpy", marker = "extra == 'regression'" },
+    { name = "pytest", specifier = ">=9.0.3" },
+    { name = "pytest-regressions", marker = "extra == 'regression'", specifier = ">=2.11" },
+]
+provides-extras = ["runtime", "regression"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "atomforge", editable = "../../atomforge" },
+    { name = "numpy" },
+    { name = "pytest", specifier = ">=9.0.3" },
+    { name = "pytest-cov", specifier = ">=7.1.0" },
+    { name = "pytest-regressions", specifier = ">=2.11" },
 ]
 
 [[package]]

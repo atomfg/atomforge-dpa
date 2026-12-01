@@ -115,7 +115,7 @@ def dpa_local_weights(spec, directory: Path) -> LocalWeights:
 
 CASE = dict(
     manifest=dpa_manifest,
-    entry_point_name="DPA",
+    entry_point_name="dpa",
     entry_point_package="atomforge-dpa",
     pyproject_path=PYPROJECT,
     expected_entry_point_target="atomforge_dpa.manifest:dpa_manifest",
