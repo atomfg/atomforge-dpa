@@ -5,6 +5,8 @@ from atomforge_core.resources.resource_models import ResolvedResources
 from atomforge_core.structure import StructureData
 
 from atomforge_dpa.resources import deepmd_device
+from atomforge_core.structure_support import UnsupportedStructureError
+
 from atomforge_dpa.spec import CHARGE_SPIN_INPUTS, DPA
 
 
@@ -50,9 +52,7 @@ class DPAExecutor(ModelExecutor[DPA]):
         self.model = DeepPot(model_file, **head)
         self._atype_map = self._build_atype_map()
 
-        self._charge_spin_inputs = CHARGE_SPIN_INPUTS.get(
-            (spec.model, spec.head), ()
-        )
+        self._charge_spin_inputs = CHARGE_SPIN_INPUTS.get((spec.model, spec.head), ())
         self._check_charge_spin_inputs()
 
     def _check_charge_spin_inputs(self) -> None:
@@ -62,9 +62,7 @@ class DPAExecutor(ModelExecutor[DPA]):
             self.model.has_chg_spin_ebd()
         ):
             missing.append("a charge/spin embedding")
-        if "fparam" in self._charge_spin_inputs and (
-            self.model.get_dim_fparam() != 2
-        ):
+        if "fparam" in self._charge_spin_inputs and (self.model.get_dim_fparam() != 2):
             missing.append("2 frame parameters")
         if missing:
             raise RuntimeError(
@@ -97,7 +95,7 @@ class DPAExecutor(ModelExecutor[DPA]):
 
         unknown = sorted(set(numbers) - set(self._atype_map))
         if unknown:
-            raise ValueError(
+            raise UnsupportedStructureError(
                 f"{self.spec.model} has no atom type for atomic numbers {unknown}."
             )
         return np.array([self._atype_map[number] for number in numbers], dtype=int)
@@ -109,29 +107,17 @@ class DPAExecutor(ModelExecutor[DPA]):
 
         coord = np.array(structure.positions)
         # deepmd has two modes: periodic in all directions (a cell) or none
-        # (cells=None). It has no partial periodicity; build a fully periodic
-        # cell with vacuum for a slab instead.
-        if all(structure.pbc):
-            cell = np.array(structure.cell)
-        elif not any(structure.pbc):
-            cell = None
-        else:
-            raise ValueError(
-                "DPA supports fully periodic or non-periodic structures, not "
-                f"pbc={list(structure.pbc)}. For a slab, make the cell periodic "
-                "in all directions with vacuum along the surface normal."
-            )
+        # (cells=None). The declared periodicity excludes mixed boundary
+        # conditions before compute() is called.
+        cell = np.array(structure.cell) if all(structure.pbc) else None
         atype = self._to_atype(structure.numbers)
         kwargs = {}
         if self._charge_spin_inputs:
-            # OMol25 convention; neutral singlet when the structure says nothing.
-            charge = structure.charge if structure.charge is not None else 0
-            multiplicity = (
-                structure.spin_multiplicity
-                if structure.spin_multiplicity is not None
-                else 1
+            # OMol25 convention. The runtime fills in a neutral singlet when
+            # the structure gives neither.
+            charge_spin = np.array(
+                [[structure.charge, structure.spin_multiplicity]], dtype=np.float64
             )
-            charge_spin = np.array([[charge, multiplicity]], dtype=np.float64)
             kwargs = {name: charge_spin for name in self._charge_spin_inputs}
         e, f, v = self.model.eval(coord, cell, atype, **kwargs)
 
@@ -140,7 +126,6 @@ class DPAExecutor(ModelExecutor[DPA]):
 
         if Property.FORCES in properties:
             f = f[0].astype(np.float64)
-
 
         return ModelResult(
             energy=e if Property.ENERGY in properties else None,
