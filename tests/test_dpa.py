@@ -27,7 +27,8 @@ CPU = ExecutionResources(accelerator="cpu", precision="f32", strict=True)
 
 def test_every_trained_model_is_one_variant():
     single_task = [
-        model for model in DPA.model_fields["model"].annotation.__args__
+        model
+        for model in DPA.model_fields["model"].annotation.__args__
         if model not in MULTITASK_HEADS
     ]
     expected = {(model, None) for model in single_task} | {
@@ -85,6 +86,17 @@ def test_profile_requirements():
     assert latest.python == "<3.15,>=3.12"
 
 
+def test_variant_info_declares_the_structure_support():
+    from atomforge_dpa.definitions import dpa_variant_info
+
+    for spec in DPA.variants():
+        info = dpa_variant_info(spec)
+        reads = (spec.model, spec.head) in CHARGE_SPIN_INPUTS
+        assert info.periodicity == frozenset({"isolated", "periodic"})
+        assert info.reads_charge is reads
+        assert info.reads_spin is reads
+
+
 # Runtime
 
 
@@ -110,9 +122,7 @@ NEUTRAL_SINGLET = {"charge": 0, "spin_multiplicity": 1}
 
 
 @pytest.mark.atomforge_runtime
-@pytest.mark.parametrize(
-    ("model", "head"), sorted(CHARGE_SPIN_INPUTS, key=str)
-)
+@pytest.mark.parametrize(("model", "head"), sorted(CHARGE_SPIN_INPUTS, key=str))
 def test_charge_and_spin_change_the_energy(atomforge_backend, model, head):
     spec = DPA(model=model, head=head)
 
@@ -123,12 +133,8 @@ def test_charge_and_spin_change_the_energy(atomforge_backend, model, head):
 
 
 @pytest.mark.atomforge_runtime
-@pytest.mark.parametrize(
-    ("model", "head"), sorted(CHARGE_SPIN_INPUTS, key=str)
-)
-def test_unset_charge_and_spin_are_a_neutral_singlet(
-    atomforge_backend, model, head
-):
+@pytest.mark.parametrize(("model", "head"), sorted(CHARGE_SPIN_INPUTS, key=str))
+def test_unset_charge_and_spin_are_a_neutral_singlet(atomforge_backend, model, head):
     spec = DPA(model=model, head=head)
 
     assert energy(atomforge_backend, spec, h2()) == energy(
@@ -141,12 +147,12 @@ def test_unset_charge_and_spin_are_a_neutral_singlet(
     ("model", "head"),
     [("DPA-3.2-5M", None), ("DPA-3.3-1M", "Omat24"), ("DPA-3.1-3M", "SPICE2")],
 )
-def test_other_variants_ignore_charge_and_spin(atomforge_backend, model, head):
+def test_other_variants_reject_charge_and_spin(atomforge_backend, model, head):
+    # They read neither, so a cation is outside their declared support.
     spec = DPA(model=model, head=head)
 
-    assert energy(atomforge_backend, spec, h2(**CATION)) == energy(
-        atomforge_backend, spec, h2()
-    )
+    with pytest.raises(ValueError, match="charge"):
+        energy(atomforge_backend, spec, h2(**CATION))
 
 
 @pytest.mark.atomforge_runtime
@@ -167,5 +173,5 @@ def test_a_non_periodic_structure_does_not_see_its_cell(atomforge_backend):
 def test_partial_periodicity_is_rejected(atomforge_backend):
     spec = DPA(model="DPA-3.2-5M")
 
-    with pytest.raises(RuntimeError, match="not pbc"):
+    with pytest.raises(ValueError, match="mixed"):
         energy(atomforge_backend, spec, h2(pbc=(True, True, False)))

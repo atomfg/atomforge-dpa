@@ -32,7 +32,19 @@ DPAMetadata = ModelMetadata(
 
 
 def dpa_variant_info(spec) -> VariantInfo:
+    from atomforge_dpa.spec import CHARGE_SPIN_INPUTS
+
     description = f"Pretrained DPA checkpoint {spec.model}"
     if spec.head is not None:
         description += f", evaluated with its {spec.head} head"
-    return VariantInfo(description=description + ".")
+    reads_charge_spin = (spec.model, spec.head) in CHARGE_SPIN_INPUTS
+    # The elements come from the checkpoint's type map, known only after
+    # loading, so the executor checks them.
+    return VariantInfo(
+        description=description + ".",
+        # deepmd-kit has no partial periodicity: a cell for all three
+        # directions, or none.
+        periodicity=frozenset({"isolated", "periodic"}),
+        reads_charge=reads_charge_spin,
+        reads_spin=reads_charge_spin,
+    )
