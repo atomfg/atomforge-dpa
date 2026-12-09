@@ -8,7 +8,7 @@ requires-python = ">=3.12"
 # listed here. They belong in the environment factory (environment.py) and are
 # installed only in the isolated worker environment.
 dependencies = [
-    "atomforge-core>=0.1.0a1",
+    "atomforge-core>=0.2,<0.3",
 ]
 
 # One entry point per model. The target must be a ModelManifest.
@@ -17,7 +17,7 @@ dpa = "atomforge_dpa.manifest:dpa_manifest"
 
 [dependency-groups]
 dev = [
-    "atomforge-testing[runtime,regression]>=0.1.0a1",
+    "atomforge-testing[runtime,regression]>=0.2,<0.3",
     "pytest>=9.0.3",
 ]
 
@@ -33,7 +33,7 @@ filterwarnings = ["error::DeprecationWarning"]
 
 # atomforge from the workspace checkout, two levels up, like the other plugins.
 [tool.uv.sources]
-atomforge = { path = "../../atomforge", editable = true }
+atomfg = { path = "../../atomforge", editable = true }
 atomforge_core = { path = "../../atomforge/packages/atomforge-core", editable = true }
 atomforge_runtime = { path = "../../atomforge/packages/atomforge-runtime", editable = true }
 atomforge_builtins = { path = "../../atomforge/packages/atomforge-builtins", editable = true }

@@ -48,8 +48,8 @@ wheels = [
 ]
 
 [[package]]
-name = "atomforge"
-version = "0.1.0a1"
+name = "atomfg"
+version = "0.2.0"
 source = { editable = "../../atomforge" }
 dependencies = [
     { name = "atomforge-builtins" },
@@ -89,7 +89,7 @@ dev = [
 
 [[package]]
 name = "atomforge-builtins"
-version = "0.1.0a1"
+version = "0.2.0"
 source = { editable = "../../atomforge/packages/atomforge-builtins" }
 dependencies = [
     { name = "atomforge-core" },
@@ -108,7 +108,7 @@ dev = [
 
 [[package]]
 name = "atomforge-core"
-version = "0.1.0a1"
+version = "0.2.0"
 source = { editable = "../../atomforge/packages/atomforge-core" }
 dependencies = [
     { name = "packaging" },
@@ -152,7 +152,7 @@ dev = [
 
 [[package]]
 name = "atomforge-runtime"
-version = "0.1.0a1"
+version = "0.2.0"
 source = { editable = "../../atomforge/packages/atomforge-runtime" }
 dependencies = [
     { name = "atomforge-core" },
@@ -173,7 +173,7 @@ dev = [
 
 [[package]]
 name = "atomforge-testing"
-version = "0.1.0a1"
+version = "0.2.0"
 source = { editable = "../../atomforge/packages/atomforge-testing" }
 dependencies = [
     { name = "atomforge-core" },
@@ -187,12 +187,12 @@ regression = [
     { name = "pytest-regressions" },
 ]
 runtime = [
-    { name = "atomforge" },
+    { name = "atomfg" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "atomforge", marker = "extra == 'runtime'", editable = "../../atomforge" },
+    { name = "atomfg", marker = "extra == 'runtime'", editable = "../../atomforge" },
     { name = "atomforge-core", editable = "../../atomforge/packages/atomforge-core" },
     { name = "atomforge-runtime", editable = "../../atomforge/packages/atomforge-runtime" },
     { name = "numpy", marker = "extra == 'regression'" },
@@ -203,7 +203,7 @@ provides-extras = ["runtime", "regression"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "atomforge", editable = "../../atomforge" },
+    { name = "atomfg", editable = "../../atomforge" },
     { name = "numpy" },
     { name = "pytest", specifier = ">=9.0.3" },
     { name = "pytest-cov", specifier = ">=7.1.0" },
