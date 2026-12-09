@@ -5,10 +5,6 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-    inputs:
-      atomforge-ref:
-        description: "atomforge branch, tag or commit to test against"
-        default: main
 
 permissions:
   contents: read
@@ -19,11 +15,8 @@ concurrency:
 
 jobs:
   test:
-    # Checks out atomforge next to this plugin in the workspace layout its path
-    # sources expect; see the workflow for its inputs.
     uses: atomfg/atomforge/.github/workflows/plugin-tests.yml@main
     with:
-      atomforge-ref: ${{ inputs.atomforge-ref || 'main' }}
       # DeePMD-kit's checkpoint cache, and the tests' copy for the local
       # weights contract.
       cache-paths: |

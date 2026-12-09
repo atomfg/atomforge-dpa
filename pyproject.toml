@@ -1,15 +1,24 @@
 [project]
 name = "atomforge-dpa"
 version = "0.1.0"
-description = "Atomforge DPA plugin"
+description = "atomforge model plugin for the DPA foundation models (DeePMD-kit)."
 readme = "README.md"
-requires-python = ">=3.12"
+authors = [{ name = "the atomforge developers" }]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+# Installed beside atomforge on the host and in the worker environment
+# (Python 3.12 to 3.14, environment.py): allow every Python atomforge supports.
+requires-python = ">=3.11"
 # Host-side dependencies only. The model's own dependencies (here torch) are NOT
 # listed here. They belong in the environment factory (environment.py) and are
 # installed only in the isolated worker environment.
 dependencies = [
     "atomforge-core>=0.2,<0.3",
 ]
+
+[project.urls]
+Documentation = "https://atomfg.github.io/atomforge/"
+Source = "https://github.com/atomfg/atomforge-dpa"
 
 # One entry point per model. The target must be a ModelManifest.
 [project.entry-points.'atomforge.model']
@@ -38,8 +47,3 @@ atomforge_core = { path = "../../atomforge/packages/atomforge-core", editable = 
 atomforge_runtime = { path = "../../atomforge/packages/atomforge-runtime", editable = true }
 atomforge_builtins = { path = "../../atomforge/packages/atomforge-builtins", editable = true }
 atomforge_testing = { path = "../../atomforge/packages/atomforge-testing", editable = true }
-
-[tool.uv.workspace]
-members = [
-    "dev/local_test",
-]
