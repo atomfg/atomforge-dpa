@@ -67,6 +67,16 @@ def test_the_charge_and_spin_cases_are_the_declared_ones():
     assert with_charged == set(CHARGE_SPIN_INPUTS)
 
 
+@pytest.mark.parametrize("case", sorted(VALUES["cases"]))
+def test_every_case_has_an_isolated_and_a_periodic_structure(case):
+    pbc = {
+        all(VALUES["structures"][name]["pbc"])
+        for name in VALUES["cases"][case]["results"]
+    }
+
+    assert pbc == {True, False}
+
+
 # The values
 
 PARAMS = [

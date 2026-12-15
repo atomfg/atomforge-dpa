@@ -55,6 +55,17 @@ CHARGE_SPIN_INPUTS = {
     "DPA3-Omol-Large": ("charge_spin", "fparam"),
 }
 
+# Structures a case leaves out. DPA3-Omol-Large keeps at most 30 neighbors
+# within its 6 Å cutoff (e_sel=30; see model_notes.md), and every atom of the
+# MgO crystal has 92: its neighbor list is cut, and which neighbors are
+# dropped differs between platforms (0.04 eV/atom between macOS and Linux,
+# on either architecture). DPA-3.3-1M's OMol25 head, a molecular head far
+# from its domain on an ionic crystal, amplifies round-off there: 7e-5 eV/atom
+# and 1e-3 eV/Å between macOS and x86 Linux, where every other case agrees to
+# 5e-7 eV/atom and 5e-6 eV/Å. The water box, periodic and under 30 neighbors,
+# tests their periodic path instead.
+LEFT_OUT = {"DPA3-Omol-Large": {"mgo"}, "DPA-3.3-1M-OMol25": {"mgo"}}
+
 
 def structures() -> dict[str, Atoms]:
     # Two elements, so that the type map is exercised, in a cell that is
@@ -63,7 +74,14 @@ def structures() -> dict[str, Atoms]:
     mgo.rattle(stdev=0.05, seed=1)
     water = molecule("H2O")
     water.pbc = False
-    return {"mgo": mgo, "water": water}
+    # Periodic, with 19 or 20 neighbors per atom within 6 Å, 17 or 18 of
+    # them periodic images: the cell matters, and no model's neighbor list
+    # is cut.
+    water_box = molecule("H2O")
+    water_box.set_cell([5.0, 5.0, 5.0])
+    water_box.center()
+    water_box.pbc = True
+    return {"mgo": mgo, "water": water, "water_box": water_box}
 
 
 def charged_structures() -> dict[str, tuple[Atoms, int, int]]:
@@ -124,7 +142,9 @@ def main() -> None:
         # A structure with no charge or spin is a neutral singlet, the
         # value the plugin fills in.
         results = {
-            name: evaluate(calc, atoms, inputs) for name, atoms in systems.items()
+            name: evaluate(calc, atoms, inputs)
+            for name, atoms in systems.items()
+            if name not in LEFT_OUT.get(case, ())
         }
         if inputs:
             for name, (atoms, charge, mult) in charged.items():
