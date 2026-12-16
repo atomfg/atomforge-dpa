@@ -63,7 +63,10 @@ tests/
 ├── test_contracts.py     # the atomforge-testing contracts
 ├── test_contracts/       # recorded references (dpa-<variant>-<structure>.npz)
 ├── test_dpa.py           # heads, charge and spin, periodicity, profiles
-└── test_resources.py     # device translation, host only
+├── test_resources.py     # device translation, host only
+├── test_values.py        # the plugin against deepmd-kit's own ASE calculator
+├── dpa_values.py         # records dpa_values.json with deepmd-kit, outside atomforge
+└── dpa_values.json
 ```
 
 ## Run the tests
